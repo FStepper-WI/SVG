@@ -154,19 +154,24 @@ namespace Svg
             }
             set
             {
-                if (_content != null)
-                {
-                    var oldVal = _content;
-                    _content = value;
-                    if (_content != oldVal)
-                        OnContentChanged(new ContentEventArgs { Content = value });
-                }
-                else
-                {
-                    _content = value;
+                var oldVal = _content;
+                _content = value;
+
+                UpdateContentNodes(value);
+
+                if (_content != oldVal || oldVal == null)
                     OnContentChanged(new ContentEventArgs { Content = value });
-                }
             }
+        }
+
+        private void UpdateContentNodes(string value)
+        {
+            if (Nodes.Count == 0 || !Nodes.All(n => n is SvgContentNode))
+                return;
+
+            Nodes.Clear();
+            if (!string.IsNullOrEmpty(value))
+                Nodes.Add(new SvgContentNode { Content = value });
         }
 
         /// <summary>
