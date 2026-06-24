@@ -1,6 +1,5 @@
-using System.IO;
-
 using NUnit.Framework;
+using System.IO;
 
 namespace Svg.UnitTests
 {
@@ -62,6 +61,22 @@ namespace Svg.UnitTests
     </rdf:RDF>
   </metadata>
 </svg>", xmlString);
+        }
+
+        [Test]
+        public void UpdatingParsedUnknownElementContentWithExistingNodesUpdatesDocumentXml()
+        {
+            var document = SvgDocument.FromSvg<SvgDocument>("<svg xmlns=\"http://www.w3.org/2000/svg\"><style id=\"styleId\">old value</style></svg>");
+            var unknownElement = document.GetElementById("styleId");
+
+            Assert.That(unknownElement, Is.Not.Null);
+            Assert.That(unknownElement.Nodes.Count, Is.GreaterThan(0));
+
+            unknownElement.Content = "new value";
+
+            var xml = document.GetXML();
+            Assert.That(xml, Does.Contain("<style id=\"styleId\">new value</style>"));
+            Assert.That(xml, Does.Not.Contain("<style id=\"styleId\">old value</style>"));
         }
     }
 }
